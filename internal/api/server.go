@@ -2,7 +2,8 @@ package api
 
 import (
 	"go-ecommerce-app/config"
-	"net/http"
+	"go-ecommerce-app/internal/api/rest"
+	"go-ecommerce-app/internal/api/rest/handllers"
 
 	"github.com/gofiber/fiber/v3"
 )
@@ -10,13 +11,15 @@ import (
 func StartServer(config config.AppConfig) {
 	app := fiber.New()
 
-	app.Get("/health", HealthCheck)
+	rh := &rest.RestHandler{
+		App: app,
+	}
+
+	setupRoutes(rh)
 
 	app.Listen(config.ServerPort)
 }
 
-func HealthCheck(ctx fiber.Ctx) error {
-	return ctx.Status(http.StatusOK).JSON(&fiber.Map{
-		"message": "SubhanAllah",
-	})
+func setupRoutes(rh *rest.RestHandler) {
+	handllers.SetupUserRoutes(rh)
 }
